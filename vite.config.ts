@@ -4,6 +4,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 // `npm run build:single` makes one HTML file you can open by double-click.
 export default defineConfig(({ mode }) => ({
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
   define: {
     'process.env.IS_PREACT': JSON.stringify('false'),
