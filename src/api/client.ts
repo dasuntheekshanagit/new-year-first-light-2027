@@ -107,6 +107,18 @@ export interface EchoDecisionResponse {
   message: string;
 }
 
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatResponse {
+  reply: string;
+  provider: 'gemini' | 'groq' | 'openrouter' | 'fallback';
+  model: string;
+  pageKey: string;
+}
+
 export class ApiClientError extends Error {
   constructor(
     public readonly status: number,
@@ -248,6 +260,13 @@ export const apiClient = {
     return request<EchoDecisionResponse>('/api/v1/echo/decide', {
       method: 'POST',
       body: JSON.stringify({ questionSequence, choice }),
+    });
+  },
+
+  chat(payload: { message: string; pageKey?: string; hintLevel?: number; history?: ChatTurn[] }) {
+    return request<ChatResponse>('/api/v1/chat', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     });
   },
 };

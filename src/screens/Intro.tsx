@@ -69,7 +69,14 @@ export function Gate({ onDone }: { onDone: () => void }) {
         <Feedback status={status} ok="Transmission verified." error="The archive doesn't recognise that code." />
       </form>
       <button className="pip-help" onClick={() => setHelp(true)}><PipFace /><span>Need help?</span></button>
-      {help && <PipChat onClose={() => setHelp(false)} hint="Something in your invitation survived the noise. Nine characters." />}
+      {help && (
+        <PipChat
+          onClose={() => setHelp(false)}
+          pageKey="GATE"
+          hintLevel={1}
+          hint="Something in your invitation survived the noise. Nine characters."
+        />
+      )}
     </main>
   );
 }

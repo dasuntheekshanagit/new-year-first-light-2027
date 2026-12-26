@@ -293,6 +293,10 @@ blockquote{margin:0;font-size:1.15rem}
 .chat{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:36dvh}
 .chat p{background:#15233d;padding:8px 12px;border-radius:12px;align-self:flex-start;max-width:85%}
 .chat p.me{align-self:flex-end;background:#10456a}
+.chat p.typing{opacity:.75;letter-spacing:.18em}
+.chat-input{display:flex;gap:8px;align-items:stretch}
+.chat-input input{flex:1;min-width:0}
+.chat-input .btn{flex:none;padding:0 16px}
 .assist{display:flex;flex-direction:column;gap:10px;width:100%}
 .assist .row>button{flex:1}
 .hints{margin:0;padding-left:36px;text-align:left}

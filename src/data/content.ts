@@ -36,8 +36,6 @@ export const ASSETS = {
   radioAudio: '/assets/radio-transmission.mp3',
 };
 
-export const WHATSAPP_URL = 'https://wa.me/0000000000'; // placeholder
-
 export type Route = 'LENS' | 'FREQUENCY' | 'CONTACT';
 export type Branch = 'MIRROR' | 'DRAWER' | 'RADIO' | 'PULSE' | 'TRUST' | 'VERIFY';
 

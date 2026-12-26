@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { ASSETS, HINTS, WHATSAPP_URL } from '../data/content';
+import { ASSETS, HINTS } from '../data/content';
 import { check, isPreviewMode } from '../data/mockApi';
-import { apiClient } from '../api/client';
+import { apiClient, ChatTurn } from '../api/client';
 
 let soundOn = false;
 export const setSound = (v: boolean) => { soundOn = v; };
@@ -97,19 +97,88 @@ export function Modal({ title, onClose, className = '', children }: { title: str
   );
 }
 
-export function PipChat({ onClose, hint }: { onClose: () => void; hint: string }) {
-  const [log, setLog] = useState<[boolean, string][]>([[false, 'PIP-7 online. How can I help, Agent?']]);
-  const ask = (q: string, a: string) => setLog((l) => [...l, [true, q], [false, a]]);
+export function PipChat({
+  onClose,
+  hint,
+  pageKey = 'GENERAL',
+  hintLevel = 1,
+}: {
+  onClose: () => void;
+  hint: string;
+  pageKey?: string;
+  hintLevel?: number;
+}) {
+  const [log, setLog] = useState<ChatTurn[]>([
+    { role: 'assistant', content: 'PIP-7 online. Stuck, or just here to chat?' },
+  ]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
+  }, [log, busy]);
+
+  const send = async (raw: string, fallbackReply?: string) => {
+    const text = raw.trim();
+    if (!text || busy) return;
+    const history = log.slice(-6);
+    setInput('');
+    setLog((l) => [...l, { role: 'user', content: text }]);
+    setBusy(true);
+
+    if (isPreviewMode()) {
+      const reply = fallbackReply || `Beep boop! ${hint}`;
+      setTimeout(() => {
+        setLog((l) => [...l, { role: 'assistant', content: reply }]);
+        setBusy(false);
+      }, 220);
+      return;
+    }
+
+    try {
+      const res = await apiClient.chat({ message: text, pageKey, hintLevel, history });
+      setLog((l) => [...l, { role: 'assistant', content: res.reply }]);
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : fallbackReply || `Glitch! ${hint}`;
+      setLog((l) => [...l, { role: 'assistant', content: msg }]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Modal title="Ask PIP-7" onClose={onClose}>
-      <div className="row"><PipFace /><span className="eyebrow"><i className="live" />Online · mock chat</span></div>
-      <div className="chat" aria-live="polite">{log.map(([me, t], i) => <p key={i} className={me ? 'me' : ''}>{t}</p>)}</div>
-      <div className="chips">
-        <button onClick={() => ask('Give me a nudge.', hint)}>Give me a nudge</button>
-        <button onClick={() => ask('Are you sure about this?', 'I am 4.8 out of 5 sure.')}>Are you sure?</button>
-        <button onClick={() => ask('What is my mission?', 'Recover the fragments. Try not to break the timeline.')}>My mission?</button>
+      <div className="row"><PipFace /><span className="eyebrow"><i className="live" />Online · PIP-7</span></div>
+      <div className="chat" ref={chatRef} aria-live="polite">
+        {log.map((m, i) => (
+          <p key={i} className={m.role === 'user' ? 'me' : ''}>{m.content}</p>
+        ))}
+        {busy && <p className="typing">…</p>}
       </div>
-      <a className="btn ghost" href={WHATSAPP_URL} target="_blank" rel="noreferrer">CONTINUE IN WHATSAPP</a>
+      <div className="chips">
+        <button disabled={busy} onClick={() => send('Give me a nudge.', hint)}>Give me a nudge</button>
+        <button disabled={busy} onClick={() => send('Tell me a quick joke.', 'Why did the clock blush? It saw the timeline.')}>Joke?</button>
+        <button disabled={busy} onClick={() => send('What is my mission?', 'Recover the fragments. Try not to break 2027.')}>My mission?</button>
+      </div>
+      <form
+        className="chat-input"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(input);
+        }}
+      >
+        <input
+          type="text"
+          value={input}
+          maxLength={280}
+          placeholder="Message PIP-7..."
+          aria-label="Message PIP-7"
+          disabled={busy}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <button className="btn" type="submit" disabled={busy || !input.trim()}>SEND</button>
+      </form>
     </Modal>
   );
 }
@@ -161,7 +230,14 @@ export function Assist({ hintKey, initialLevel = 0 }: { hintKey: string; initial
       {level > 0 && (
         <ol className="panel hints" aria-live="polite">{hints.map((h) => <li key={h}>{h}</li>)}</ol>
       )}
-      {chat && <PipChat onClose={() => setChat(false)} hint={hints[Math.max(0, hints.length - 1)] || previewHints[0]} />}
+      {chat && (
+        <PipChat
+          onClose={() => setChat(false)}
+          hint={hints[Math.max(0, hints.length - 1)] || previewHints[0]}
+          pageKey={HINT_CHALLENGE_MAP[hintKey] || hintKey}
+          hintLevel={level}
+        />
+      )}
     </aside>
   );
 }
