@@ -123,81 +123,81 @@ export const NULL_LINES: [string, string][] = [
   ['PIP-7', "So... we spent this entire operation looking for a message that didn't exist yet? I am requesting a software update."],
 ];
 
-// Cryptic, rhyming hints with light Caesar (+3, shift back −3) whispers at tier 3.
+// Cryptic, rhyming hints with varied simple ciphers (Caesar shifts, Atbash, A1Z26, Morse, reversed) and ancient languages (Latin, Greek) at tier 3.
 export const HINTS: Record<string, [string, string, string]> = {
   LENS: [
     'What stands in front is plain and still; what answers back obeys no will.',
     'Three things betray the second room—the hour, the hinge, the card of gloom.',
-    'Cipher (−3): GRRU · FORFN · EOXH FDUG',
+    'Old tongue of Rome (Latin) — translate the three flaws: JANUA · HOROLOGIUM · CHARTA CAERULEA',
   ],
   FREQUENCY: [
     'A sleeping box won’t sing a note until a twist unlocks its throat.',
     'First wake the hand, then turn the wheel, wait for green, then watch it heal.',
-    'Cipher (−3): NHB · GLDO · DQWHQQD · ZDYHIRUP',
+    'Sealed whisper (step each letter back 5 places, one full hand) — PJD · INFQ · FSYJSSF · BFAJKTWR',
   ],
   CONTACT: [
     'No blade waits in a question asked; shadows soften when unmasked.',
     'Hear the echo, keep your guard, then pick the path that fits your card.',
-    'Cipher (−3): WUXVW RU YHULIB',
+    'Mirror cipher (flip the alphabet end-to-end, A↔Z) — GIFHG LI EVIRUB',
   ],
   MIRROR: [
     'Two are painted lies in sheen; only one holds all you’ve seen.',
     'Hold the master close and trace the hinge, the hands, the desk’s small space.',
-    'Cipher (−3): HAKLELW E — WKH EOXH RQH',
+    'Sealed whisper (rewind every letter by 7 places, one week) — LEOPIPA I — AOL ISBL VUL',
   ],
   DRAWER: [
     'Midnight wears a trickster’s face; zero follows after late’s embrace.',
     'Count from twenty-three’s low hum till zero-three has finally come.',
-    'Cipher (−3): D → E → F → G',
+    'Sealed whisper (walk each letter back 4 places, one compass rose) — E → F → G → H',
   ],
   RADIO: [
     'Four dials guard the silent line; turn each till the jagged wave grows calm.',
     'Start above six, fall to two, touch nothing, then mirror the second mark.',
-    'Cipher (−3): 7 · 2 · 0 · 2',
+    'Signal burst (decode each dot and dash in Morse code) — --... · ..--- · ----- · ..---',
   ],
   PULSE: [
     'Three rounds awake the glowing row; watch each beat before you go.',
     'Four first, then five, then five once more—one slip resets the current floor.',
-    'Cipher (−3): R1 VWDU·PRRQ·FLUFOH·WULDQJOH | R2 GLDPRQG·FLUFOH·VWDU·PRRQ·WULDQJOH | R3 WULDQJOH·GLDPRQG·PRRQ·VWDU·FLUFOH',
+    'Sealed whisper (slide each letter back 2 places, one pair; keep R1–R3) — R1 UVCT·OQQP·EKTENG·VTKCPING | R2 FKCOQPF·EKTENG·UVCT·OQQP·VTKCPING | R3 VTKCPING·FKCOQPF·OQQP·UVCT·EKTENG',
   ],
   TRUST: [
     'A warning whispered after night is just an echo dressed in fright.',
     'Only one beat struck before the clock rang twenty-three and fifty-four.',
-    'Cipher (−3): UHFRUG D',
+    'Old script of Athens (Greek) — translate to find the file: ΕΓΓΡΑΦΟ Α',
   ],
   VERIFY: [
     'After midnight starts a new parade; don’t let the smaller numbers trade.',
     'Begin at fifty-four past eleven; end where zero-two is given.',
-    'Cipher (−3): D → E → F → G',
+    'Number cipher (swap each number for its seat in the alphabet, 1=A) — 1 → 2 → 3 → 4',
   ],
   'final-MIRROR': [
     'Each ring is a clock face of twelve hours. Read the vault log from outer gate to inner core.',
     'Three before twelve is nine. Two past two is four. One past six is seven.',
-    'Cipher (−3): QLQH (270°) · IRXU (120°) · VHYHQ (210°)',
+    'Old tongue of Rome (Latin) — translate the three vault hours: NOVEM · QUATTUOR · SEPTEM',
   ],
   'final-DRAWER': [
     'Every mouth has just one bite; left to right will set it right.',
     'Count the notches, match the groove—wrong teeth never make it move.',
-    'Cipher (−3): N3 · N1 · N5 · N2 · N4 (shift −3 on letters only)',
+    'Sealed whisper (step each letter back 4 places; leave digits alone) — O3 · O1 · O5 · O2 · O4',
   ],
   'final-RADIO': [
     'A river breaks if banks don’t kiss; match the ridge or lose the bliss.',
     'Where START begins, the first must ride; where END awaits, the last will glide.',
-    'Cipher (−3): E · G · D · F · H',
+    'Mirror cipher (flip the alphabet end-to-end, A↔Z) — Y · W · Z · X · V',
   ],
   'final-PULSE': [
     'Power walks a shaped-lock road; exit shapes become the code.',
     'Feed the core what matches out; one wrong link and sparks go out.',
-    'Cipher (−3): Q2 · Q5 · Q1 · Q4 · Q3',
+    'Sealed whisper (roll each letter back 8 places; keep numbers intact) — V2 · V5 · V1 · V4 · V3',
   ],
   'final-TRUST': [
     'Counterfeits shout loud and bold; the diamond-E is quietly old.',
     'Keep five true stamps, discard the rest, then rank them by their earliest crest.',
-    'Cipher (−3): P1 · P2 · P4 · P5 · P7',
+    'Sealed whisper (walk each letter back 5 places; digits stay put) — R1 · R2 · R4 · R5 · R7',
   ],
   'final-VERIFY': [
     'Read both shadows side by side; five small fractures try to hide.',
     'Check who walked, what stood ajar, the hue, the hum, the midnight star.',
-    'Cipher (−3): DJHQW · GRRU · IROGHU · VLJQDO · WLPHVWDPS',
+    'Flipped transmission (read each word backward, tail to head) — TNEGA · ROOD · REDLOF · LANGIS · PMATSEMIT',
   ],
 };

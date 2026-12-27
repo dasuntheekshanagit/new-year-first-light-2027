@@ -123,10 +123,10 @@ export const Sphere = ({ dark = false }) => (
 );
 
 const SEAL_WORDS = [
-  { key: 'CURIOSITY', clue: 'I · A spark that leans across the glass to question what is seen.', cipher: 'FXULRVLWB' },
-  { key: 'HOPE', clue: 'II · The quiet ember humming when the static turns to snow.', cipher: 'KRSH' },
-  { key: 'CONNECTION', clue: 'III · The thread between two distant voices, waiting to be named.', cipher: 'FRQQHFWLRQ' },
-  { key: 'LIGHT', clue: 'IV · What breaks the final midnight seal when timelines start anew.', cipher: 'OLJKW' },
+  { key: 'CURIOSITY', clue: 'I · A spark that leans across the glass to question what is seen.', label: 'MIRROR (A↔Z)', cipher: 'XFIRLHRGB' },
+  { key: 'HOPE', clue: 'II · The quiet ember humming when the static turns to snow.', label: 'SHIFT (back 5)', cipher: 'MTUJ' },
+  { key: 'CONNECTION', clue: 'III · The thread between two distant voices, waiting to be named.', label: 'BACKWARD', cipher: 'NOITCENNOC' },
+  { key: 'LIGHT', clue: 'IV · What breaks the final midnight seal when timelines start anew.', label: 'LATIN', cipher: 'LUX' },
 ] as const;
 
 type TermEntry = {
@@ -211,7 +211,7 @@ export function Null({ onDone, onBack }: { onDone: () => void; onBack?: () => vo
   const triggerWhisper = () => {
     if (binding || allBound) return;
     const current = SEAL_WORDS[boundCount];
-    pushLog('whisper', `WHISPER (−3): ${current.cipher}`);
+    pushLog('whisper', `WHISPER (${current.label}): ${current.cipher}`);
     beep(440, 100);
   };
 
