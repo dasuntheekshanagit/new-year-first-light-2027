@@ -3,7 +3,7 @@ import { ASSETS, HINTS } from '../data/content';
 import { check, isPreviewMode } from '../data/mockApi';
 import { apiClient, ChatTurn } from '../api/client';
 
-let soundOn = false;
+let soundOn = true;
 export const setSound = (v: boolean) => { soundOn = v; };
 let ctx: AudioContext | undefined;
 export function beep(freq = 520, ms = 130) {

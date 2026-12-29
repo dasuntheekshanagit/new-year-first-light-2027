@@ -44,7 +44,7 @@ export default function App() {
   const [completedRoutes, setCompletedRoutes] = useState<Route[]>([]);
   const [name, setName] = useState(params.get('name')?.slice(0, 28) || 'Agent 27');
   const [session, setSession] = useState<SessionSummary | null>(null);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [exit, setExit] = useState(false);
   const [alignStage, setAlignStage] = useState(false);
   const [run, setRun] = useState(0); // remounts a screen on preview jumps
