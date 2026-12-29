@@ -1,9 +1,11 @@
 import type { JSX } from 'react';
 import { useEffect, useState } from 'react';
-import { ASSETS, BRIEFING, PIP_INTRO, ROUTES, Route } from '../data/content';
+import { ASSETS, BRIEFING, PIP_INTRO, ROUTES, Route, VOICES } from '../data/content';
 import { Emblem, Feedback, Img, PipChat, PipFace, useCheck } from '../components/ui';
 import { isPreviewMode } from '../data/mockApi';
 import { apiClient } from '../api/client';
+import { isMobileDevice, unlockAudio } from '../utils/deviceAndSensors';
+import { playVoice, stopVoice } from '../utils/voice';
 
 /** Decorative animated futuristic background for Briefing, Classified Files & Chronos Core. */
 export function CyberBackdrop({ variant = 'briefing' }: { variant?: 'briefing' | 'files' | 'core' }) {
@@ -52,6 +54,7 @@ function useTypewriter(text: string, active: boolean, instant: boolean, speed = 
 export function Gate({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState('');
   const [help, setHelp] = useState(false);
+  const mobile = isMobileDevice();
   const { status, submit, reset } = useCheck('access', onDone);
   return (
     <main className="stage gate">
@@ -60,7 +63,17 @@ export function Gate({ onDone }: { onDone: () => void }) {
       <p className="eyebrow">TEMPORAL CONTINUITY BUREAU</p>
       <h1 className="glitch">TRANSMISSION ARCHIVE</h1>
       <p className="lead">The signal was corrupted, but some things remain untouched. Ignore the noise. Find what survived.</p>
-      <form className="panel" onSubmit={(e) => { e.preventDefault(); submit(code); }}>
+      <div className="gate-audio-pill" role="note">
+        <span className="gate-eq" aria-hidden="true"><i /><i /><i /></span>
+        <span><strong>TURN VOLUME UP</strong> · Headphones recommended for the full experience</span>
+      </div>
+      {!mobile && (
+        <div className="gate-desktop-note" role="note">
+          <span aria-hidden="true">📱</span>
+          <span>Playing on desktop? Switch to a <strong>phone</strong> for the full physical experience (shake, blow, clap &amp; more).</span>
+        </div>
+      )}
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); void unlockAudio(); submit(code); }}>
         <label htmlFor="code">Access code (9 characters)</label>
         <input id="code" className="code" value={code} maxLength={9} autoComplete="off" autoCapitalize="characters" spellCheck={false}
           aria-invalid={status === 'error'}
@@ -99,6 +112,19 @@ export function Briefing({ name, onDone }: { name: string; onDone: () => void })
   const pip = useTypewriter(PIP_INTRO, pipReady, skip, 14);
   const sys = useTypewriter(SYS_LINE, pip.done, skip, 14);
   const allDone = sys.done;
+
+  useEffect(() => {
+    playVoice(VOICES.vegaBriefing);
+    return () => stopVoice();
+  }, []);
+
+  useEffect(() => {
+    if (pipReady && !skip) playVoice(VOICES.pipIntro);
+  }, [pipReady, skip]);
+
+  useEffect(() => {
+    if (pip.done && !skip) playVoice(VOICES.sysUplink);
+  }, [pip.done, skip]);
 
   return (
     <main className="stage briefing-stage">

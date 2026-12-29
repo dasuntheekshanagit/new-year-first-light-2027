@@ -7,13 +7,17 @@ import { BranchGame } from './screens/BranchGames';
 import { FinalPuzzle, Layers } from './screens/Finals';
 import { Certificate, Ending, Null, Sphere } from './screens/Endings';
 import { NewYearTransition } from './components/NewYearTransition';
+import { SensorSetup } from './screens/SensorSetup';
+import { BRANCH_TO_ACTIVITY, MiniActivity } from './screens/MiniActivity';
+import { FragmentReveal } from './screens/FragmentReveal';
+import { SensorPermissionsState } from './utils/deviceAndSensors';
 import { apiClient, SessionState, SessionSummary } from './api/client';
 import { isPreviewMode } from './data/mockApi';
 
 const SharedCanvas = lazy(() => import('./screens/SharedCanvas'));
 
-type Screen = 'gate' | 'briefing' | 'files' | 'common' | 'branch' | 'fragment' | 'core' | 'light' | 'null' | 'transition' | 'ending' | 'certificate' | 'canvas';
-const PROGRESS: Partial<Record<Screen, number>> = { common: 1, branch: 2, fragment: 2, core: 3, light: 3 };
+type Screen = 'gate' | 'sensors' | 'briefing' | 'files' | 'common' | 'branch' | 'activity' | 'fragment' | 'core' | 'light' | 'null' | 'transition' | 'ending' | 'certificate' | 'canvas';
+const PROGRESS: Partial<Record<Screen, number>> = { common: 1, branch: 2, activity: 2, fragment: 2, core: 3, light: 3 };
 
 const STATE_TO_SCREEN: Record<SessionState, Screen> = {
   BRIEFING: 'briefing',
@@ -44,9 +48,23 @@ export default function App() {
   const [exit, setExit] = useState(false);
   const [alignStage, setAlignStage] = useState(false);
   const [run, setRun] = useState(0); // remounts a screen on preview jumps
+  const [postSensorScreen, setPostSensorScreen] = useState<Screen>('briefing');
+  const [permissions, setPermissions] = useState<SensorPermissionsState>({
+    mic: 'idle',
+    motion: 'idle',
+    audio: 'idle',
+  });
 
-  const hydrateSession = async () => {
-    if (isPreviewMode()) return;
+  const hydrateSession = async (afterSensors = false) => {
+    if (isPreviewMode()) {
+      if (afterSensors) {
+        setPostSensorScreen('briefing');
+        setScreen('sensors');
+      } else {
+        setScreen('briefing');
+      }
+      return;
+    }
     try {
       const s = await apiClient.getSession();
       setSession(s);
@@ -61,7 +79,13 @@ export default function App() {
         (s.currentChallengeId === 'final-MIRROR' || s.completedChallengeIds.includes(`final-${bKey}`)) &&
         !s.completedChallengeIds.includes('final-MIRROR'),
       );
-      setScreen(STATE_TO_SCREEN[s.state] || 'briefing');
+      const nextScreen = STATE_TO_SCREEN[s.state] || 'briefing';
+      if (afterSensors) {
+        setPostSensorScreen(nextScreen);
+        setScreen('sensors');
+      } else {
+        setScreen(nextScreen);
+      }
     } catch {
       // Unauthenticated: remain on gate
     }
@@ -115,7 +139,20 @@ export default function App() {
       )}
 
       <div key={`${screen}-${run}`} className="scene">
-        {screen === 'gate' && <Gate onDone={() => { if (isPreviewMode()) setScreen('briefing'); else hydrateSession(); }} />}
+        {screen === 'gate' && <Gate onDone={() => { void hydrateSession(true); }} />}
+        {screen === 'sensors' && (
+          <SensorSetup
+            permissions={permissions}
+            onChange={(next) => {
+              setPermissions(next);
+              if (next.audio === 'granted') {
+                setSound(true);
+                setMuted(false);
+              }
+            }}
+            onDone={() => setScreen(postSensorScreen)}
+          />
+        )}
         {screen === 'briefing' && <Briefing name={name} onDone={() => setScreen('files')} />}
         {screen === 'files' && (
           <Files
@@ -178,24 +215,44 @@ export default function App() {
                   state: nextRoutes.length >= 3 ? 'CHRONOS_CORE' : prev.state,
                 };
               });
-              setScreen('fragment');
+              setScreen('activity');
             }} />
             <Assist hintKey={branch} initialLevel={session?.hintLevels[branch] ?? 0} />
           </main>
         )}
 
+        {screen === 'activity' && (
+          <MiniActivity
+            branch={branch}
+            permissions={permissions}
+            onPermissionsChange={(next) => {
+              setPermissions(next);
+              if (next.audio === 'granted') {
+                setSound(true);
+                setMuted(false);
+              }
+            }}
+            onDone={() => setScreen('fragment')}
+          />
+        )}
+
         {screen === 'fragment' && (
-          <main className="stage center">
-            <p className="eyebrow">Fragment recovered · {completedRoutes.length}/3 files complete</p>
-            <div className="evidence"><span>EVIDENCE · {r}/{branch}</span><h1>{b.fragment}</h1></div>
-            <p className="lead">Anchor word: <strong className="gold-text">{ROUTES[r].anchor}</strong></p>
-            <p className="help">✎ Write down your Anchor word—NULL will ask for every word before the end.</p>
-            {allRoutesDone ? (
-              <button className="btn gold" onClick={() => { setAlignStage(false); setScreen('core'); }}>ENTER CHRONOS CORE</button>
-            ) : (
-              <button className="btn" onClick={() => setScreen('files')}>CONTINUE TO NEXT FILE ({completedRoutes.length}/3)</button>
-            )}
-          </main>
+          <FragmentReveal
+            route={r}
+            branch={branch}
+            fragment={b.fragment}
+            anchor={ROUTES[r].anchor}
+            completedRoutes={completedRoutes}
+            allRoutesDone={allRoutesDone}
+            onContinue={() => {
+              if (allRoutesDone) {
+                setAlignStage(false);
+                setScreen('core');
+              } else {
+                setScreen('files');
+              }
+            }}
+          />
         )}
 
         {screen === 'core' && (() => {
@@ -369,9 +426,11 @@ function Preview({ jump }: { jump: (s: Screen, b?: Branch, r?: Route) => void })
       {open && (
         <nav aria-label="Developer preview">
           <strong>DEVELOPMENT PREVIEW</strong>
-          {group('Start', [['Access gate', () => jump('gate')], ['Briefing', () => jump('briefing')], ['Route selection', () => jump('files')]])}
+          {group('Start', [['Access gate', () => jump('gate')], ['Sensor setup', () => jump('sensors')], ['Briefing', () => jump('briefing')], ['Route selection', () => jump('files')]])}
           {group('Common puzzles', (Object.keys(ROUTES) as Route[]).map((x) => [x, () => jump('common', undefined, x)]))}
           {group('Branch games', branches.map((x) => [x, () => jump('branch', x)]))}
+          {group('Mini-activities', branches.map((x) => [`${x} (${BRANCH_TO_ACTIVITY[x]})`, () => jump('activity', x)]))}
+          {group('Fragment reveal', branches.map((x) => [x, () => jump('fragment', x)]))}
           {group('Final puzzles', branches.map((x) => [x, () => jump('core', x)]))}
           {group('Reveal', [['NULL', () => jump('null')], ['New Year Transition', () => jump('transition')]])}
           {group('Endings', branches.map((x) => [x, () => jump('ending', x)]))}

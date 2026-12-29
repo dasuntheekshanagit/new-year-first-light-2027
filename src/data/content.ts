@@ -36,6 +36,33 @@ export const ASSETS = {
   radioAudio: '/assets/radio-transmission.mp3',
 };
 
+export const VOICES = {
+  vegaBriefing: '/assets/vega-briefing.mp3',
+  vegaCaution: '/assets/vega-caution.mp3',
+  pipIntro: '/assets/pip-intro.mp3',
+  sysUplink: '/assets/sys-uplink.mp3',
+  echoOpening: '/assets/echo-opening.mp3',
+  echoQaTrust: '/assets/echo-qa-trust.mp3',
+  echoQaChronos: '/assets/echo-qa-chronos.mp3',
+  echoQaWho: '/assets/echo-qa-who.mp3',
+  nullLines: [
+    '/assets/null-01.mp3',
+    '/assets/null-02.mp3',
+    '/assets/null-03.mp3',
+    '/assets/null-04-vega.mp3',
+    '/assets/null-05.mp3',
+    '/assets/null-06-pip.mp3',
+  ] as const,
+  pipAfterBranch: {
+    MIRROR: '/assets/pip-after-mirror.mp3',
+    DRAWER: '/assets/pip-after-drawer.mp3',
+    RADIO: '/assets/pip-after-radio.mp3',
+    PULSE: '/assets/pip-after-pulse.mp3',
+    TRUST: '/assets/pip-after-trust.mp3',
+    VERIFY: '/assets/pip-after-verify.mp3',
+  } as Record<Branch, string>,
+};
+
 export type Route = 'LENS' | 'FREQUENCY' | 'CONTACT';
 export type Branch = 'MIRROR' | 'DRAWER' | 'RADIO' | 'PULSE' | 'TRUST' | 'VERIFY';
 
@@ -62,42 +89,42 @@ export const BRANCHES: Record<Branch, { route: Route; fragment: string; title: s
     route: 'LENS', fragment: 'ECHO', title: 'Mirror Identification',
     instruction: 'Three glass twins, yet only one remembers what you saw. No words will guide you—read the quiet law.',
     finalTitle: 'Align the Layers', finalInstruction: 'No straight line opens the vault. Twist each ring to the hour it witnessed and engage the lock.',
-    wish: 'May 2027 bring you unexpected discoveries, new perspectives and opportunities you never imagined. Stay curious enough to explore the unknown and brave enough to create your own timeline.',
+    wish: "...may 2027 finally show you a reflection that isn't judging your sleep schedule. Stay curious, trust the weird timeline, and maybe don't stare too long at the mirror—it has opinions.",
     certMessage: 'Every fractured reflection has been aligned. The final dossier of this cycle is sealed—you saw past the illusion and closed the ledger cleanly.',
   },
   DRAWER: {
     route: 'LENS', fragment: 'TRACE', title: 'Evidence Timeline',
     instruction: 'Paper forgets when midnight turns the page. Lay the past beneath the dawn, from earliest to age.',
     finalTitle: 'Five Keys, Five Locks', finalInstruction: 'Five mouths wait in silence; five teeth hold the key. Feed them in order and set the vault free.',
-    wish: 'May your curiosity lead you towards wonderful opportunities. May you always find interesting paths, exciting challenges and reasons to keep exploring.',
+    wish: "...may 2027 hand you secrets worth digging up, paths nobody bothered to label, and at least one drawer that isn't full of expired receipts. Keep exploring—the archive is watching.",
     certMessage: 'Every hidden record has been traced and restored in sequence. This chapter’s archive is complete, locked with honor, and ready for the next turn.',
   },
   RADIO: {
     route: 'FREQUENCY', fragment: 'FREQUENCY', title: 'Find the Stable Frequency',
     instruction: 'Noise hides a whisper beneath four drifting dials. Smooth the wave on the monitor—then lock the signal to hear what waits inside.',
     finalTitle: 'Join the Waveform', finalInstruction: 'From spark to end the current flows. Where one beat rests, the next one grows.',
-    wish: "May you find the right frequency in a world full of noise. Here's to new opportunities, good moments and a year that sounds better than the last!",
+    wish: "...may 2027 tune out the static, mute the group chats that should've been emails, and lock onto a frequency that actually plays something good. Keep the dials steady, Agent.",
     certMessage: 'Through a long season of static and drift, you held the dials steady until the signal cleared. The last transmission of this cycle is logged complete.',
   },
   PULSE: {
     route: 'FREQUENCY', fragment: 'PULSE', title: 'Memory Sequence',
     instruction: 'Light speaks three times; listen with your eyes. Echo all three patterns before the silence dies.',
     finalTitle: 'Restore the Power', finalInstruction: 'From source to core a single thread must run. Match what exits to what enters, one by one.',
-    wish: 'May your 2027 be full of energy, exciting adventures and unforgettable moments. Keep your momentum, enjoy the journey and make every moment count.',
+    wish: "...may 2027 bring the kind of chaotic momentum that looks suspiciously like a plan. Keep the rhythm alive—the timeline has survived worse decisions than yours.",
     certMessage: 'Beat by beat, you kept the rhythm until every circuit returned to life. This cycle closes at full power—carry that steady momentum forward.',
   },
   TRUST: {
     route: 'CONTACT', fragment: 'TRUST', title: 'Supporting Message',
     instruction: 'Before the hour broke, a warning crossed the wire. Find the proof that spoke before the fire.',
     finalTitle: 'The Original Messages', finalInstruction: 'Fakes wear loud masks; truth signs small and neat. Keep only ◆E, from first beat to last beat.',
-    wish: "May you meet wonderful people, build meaningful connections and find reasons to trust the journey ahead. Here's to friendships and memories worth keeping.",
+    wish: "...may 2027 send you rare people who pass the background check, memories that don't need redacting, and friendships worth surviving another glitch in the clock.",
     certMessage: 'Across shifting signals, you verified what mattered and safeguarded the original record. This chapter closes cleanly in trusted hands.',
   },
   VERIFY: {
     route: 'CONTACT', fragment: 'PROOF', title: 'Rebuild the Event Timeline',
     instruction: 'Clocks bend at midnight when archives lie awake. Stitch the night together—oldest first, for truth’s sake.',
     finalTitle: 'Compare the Reports', finalInstruction: 'Twin pages breathe, yet five small wounds were sewn. Touch every lie that B now calls its own.',
-    wish: 'May you always find clarity when things get complicated, confidence when making decisions and people who make the journey worthwhile.',
+    wish: "...may 2027 give you sharp eyes for nonsense, ironclad receipts for every plot twist, and people who actually match their own timestamps.",
     certMessage: 'Every discrepancy has been checked, weighed, and reconciled. This cycle’s record stands verified—nothing left unresolved behind you.',
   },
 };

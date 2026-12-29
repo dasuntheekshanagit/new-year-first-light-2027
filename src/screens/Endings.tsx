@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ASSETS, BRANCHES, Branch, NULL_LINES, ROUTES } from '../data/content';
+import { ASSETS, BRANCHES, Branch, NULL_LINES, ROUTES, VOICES } from '../data/content';
 import { Emblem, Img, Silhouette, beep } from '../components/ui';
 import { apiClient, CertificateResponse, LeaderboardEntry } from '../api/client';
 import { isPreviewMode } from '../data/mockApi';
+import { playVoice, stopVoice } from '../utils/voice';
 
 /** Character-by-character typing effect for monitor transmissions. */
 function useTypewriter(text: string, instant: boolean, speed = 22) {
@@ -161,6 +162,16 @@ export function Null({ onDone, onBack }: { onDone: () => void; onBack?: () => vo
     const id = nextLogId.current++;
     setTermLog((prev) => [...prev, { id, kind, text }]);
   };
+
+  useEffect(() => {
+    if (termMode) {
+      stopVoice();
+      return;
+    }
+    playVoice(VOICES.nullLines[n - 1]);
+  }, [n, termMode]);
+
+  useEffect(() => () => stopVoice(), []);
 
   useEffect(() => {
     const el = monitorBodyRef.current;
@@ -684,10 +695,13 @@ export function Ending({ branch, onSave, onReplay }: { branch: Branch; onSave: (
 
         <div className="end-wish-content" aria-hidden={!countdown.unlocked}>
           <div className="end-wish-head">
-            <span className="file-code">TRANSMISSION // {branch}</span>
+            <span className="file-code">TRANSMISSION // PART II OF II · {branch}</span>
             <span className="end-wish-seal">✦ {info.fragment}</span>
           </div>
           <blockquote className="end-wish-quote">&ldquo;{info.wish}&rdquo;</blockquote>
+          <p className="help" style={{ marginTop: '0.75rem', fontSize: '0.78rem', opacity: 0.72 }}>
+            [Missing PART I? Check the archive post where you found the gold code.]
+          </p>
           <div className="end-anchors" aria-label="Recovered anchor words">
             {anchors.map((word) => (
               <span key={word}>{word}</span>

@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => ({
     'process.env.IS_PREACT': JSON.stringify('false'),
   },
   server: {
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': 'http://127.0.0.1:3001',
     },

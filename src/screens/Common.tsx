@@ -1,9 +1,10 @@
 import type { JSX, MouseEvent, PointerEvent, WheelEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { ASSETS, Branch, ROUTES, Route } from '../data/content';
+import { ASSETS, Branch, ECHO_OPENING, ECHO_QA, ROUTES, Route, VEGA_CAUTION, VOICES } from '../data/content';
 import { Feedback, Img, Modal, Speaker, beep, useCheck } from '../components/ui';
 import { apiClient, EchoQuestionOption } from '../api/client';
 import { isPreviewMode } from '../data/mockApi';
+import { playVoice, stopVoice } from '../utils/voice';
 
 export function Choices({ route, onPick }: { route: Route; onPick: (b: Branch) => void }) {
   const [picking, setPicking] = useState(false);
@@ -788,6 +789,23 @@ function Contact({ commonCompleted, onBranch }: { commonCompleted?: boolean; onB
     if (!el) return;
     el.scrollTop = el.scrollHeight;
   }, [activeIndex, typedLen, queue.length]);
+
+  // Play matching voice clip when an ECHO or Vega line starts typing
+  useEffect(() => {
+    if (!currentMsg) return;
+    const text = currentMsg.text.trim();
+    const voiceMap: Record<string, string> = {
+      [ECHO_OPENING]: VOICES.echoOpening,
+      [ECHO_QA[0][1]]: VOICES.echoQaTrust,
+      [ECHO_QA[1][1]]: VOICES.echoQaChronos,
+      [ECHO_QA[2][1]]: VOICES.echoQaWho,
+      [VEGA_CAUTION]: VOICES.vegaCaution,
+    };
+    const match = voiceMap[text];
+    if (match) playVoice(match);
+  }, [activeIndex, currentMsg?.text]);
+
+  useEffect(() => () => stopVoice(), []);
 
   const appendMessages = (additions: EchoChatMessage[]) => {
     if (additions.length === 0) return;
