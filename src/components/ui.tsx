@@ -97,6 +97,36 @@ export function Modal({ title, onClose, className = '', children }: { title: str
   );
 }
 
+const PIP_CHAT_LIMIT_PER_PAGE = 5;
+const PIP_RATE_LIMIT_MESSAGES = [
+  'Rate limit reached—TCB cut my coffee and token budget!',
+  'Too many texts! My free-tier brain needs a quick nap.',
+  'Out of tokens for now! Running on pure vibes instead.',
+];
+
+function getPipChatCount(pageKey: string): number {
+  try {
+    const raw = window.localStorage.getItem(`pip7_chat_count_${pageKey}`);
+    const num = raw ? Number(raw) : 0;
+    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function setPipChatCount(pageKey: string, count: number): void {
+  try {
+    window.localStorage.setItem(`pip7_chat_count_${pageKey}`, String(count));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function buildPipRateLimitReply(hint: string): string {
+  const line = PIP_RATE_LIMIT_MESSAGES[Math.floor(Math.random() * PIP_RATE_LIMIT_MESSAGES.length)];
+  return hint ? `${line} Quick nudge: ${hint}` : line;
+}
+
 export function PipChat({
   onClose,
   hint,
@@ -113,7 +143,12 @@ export function PipChat({
   ]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [usedCount, setUsedCount] = useState(() => getPipChatCount(pageKey));
   const chatRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setUsedCount(getPipChatCount(pageKey));
+  }, [pageKey]);
 
   useEffect(() => {
     chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
@@ -125,6 +160,17 @@ export function PipChat({
     const history = log.slice(-6);
     setInput('');
     setLog((l) => [...l, { role: 'user', content: text }]);
+
+    const currentCount = getPipChatCount(pageKey);
+    if (currentCount >= PIP_CHAT_LIMIT_PER_PAGE) {
+      setUsedCount(currentCount);
+      setLog((l) => [...l, { role: 'assistant', content: buildPipRateLimitReply(hint) }]);
+      return;
+    }
+
+    const nextCount = currentCount + 1;
+    setPipChatCount(pageKey, nextCount);
+    setUsedCount(nextCount);
     setBusy(true);
 
     if (isPreviewMode()) {
@@ -147,9 +193,11 @@ export function PipChat({
     }
   };
 
+  const remaining = Math.max(0, PIP_CHAT_LIMIT_PER_PAGE - usedCount);
+
   return (
     <Modal title="Ask PIP-7" onClose={onClose}>
-      <div className="row"><PipFace /><span className="eyebrow"><i className="live" />Online · PIP-7</span></div>
+      <div className="row"><PipFace /><span className="eyebrow"><i className="live" />Online · PIP-7 · {remaining}/{PIP_CHAT_LIMIT_PER_PAGE} left</span></div>
       <div className="chat" ref={chatRef} aria-live="polite">
         {log.map((m, i) => (
           <p key={i} className={m.role === 'user' ? 'me' : ''}>{m.content}</p>
