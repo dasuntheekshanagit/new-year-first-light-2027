@@ -130,13 +130,38 @@ export class ApiClientError extends Error {
 }
 
 const API_BASE = ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const SESSION_TOKEN_KEY = 'fl_session_token';
+
+export function getStoredSessionToken(): string | null {
+  try {
+    return window.localStorage.getItem(SESSION_TOKEN_KEY) || window.sessionStorage.getItem(SESSION_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredSessionToken(token: string | null): void {
+  try {
+    if (token) {
+      window.localStorage.setItem(SESSION_TOKEN_KEY, token);
+      window.sessionStorage.setItem(SESSION_TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(SESSION_TOKEN_KEY);
+      window.sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredSessionToken();
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
   });
@@ -150,7 +175,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   redeemEntry(archiveCode: string) {
-    return request<{ sessionId: string; agent: { displayName: string; agentCode: string }; state: SessionState }>(
+    return request<{ sessionId: string; sessionToken?: string; agent: { displayName: string; agentCode: string }; state: SessionState }>(
       '/api/v1/entry/redeem',
       { method: 'POST', body: JSON.stringify({ archiveCode }) },
     );

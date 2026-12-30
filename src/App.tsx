@@ -11,7 +11,7 @@ import { SensorSetup } from './screens/SensorSetup';
 import { BRANCH_TO_ACTIVITY, MiniActivity } from './screens/MiniActivity';
 import { FragmentReveal } from './screens/FragmentReveal';
 import { SensorPermissionsState } from './utils/deviceAndSensors';
-import { apiClient, SessionState, SessionSummary } from './api/client';
+import { ApiClientError, apiClient, SessionState, SessionSummary, setStoredSessionToken } from './api/client';
 import { isPreviewMode } from './data/mockApi';
 
 const SharedCanvas = lazy(() => import('./screens/SharedCanvas'));
@@ -86,8 +86,16 @@ export default function App() {
       } else {
         setScreen(nextScreen);
       }
-    } catch {
-      // Unauthenticated: remain on gate
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        setStoredSessionToken(null);
+      }
+      // If we just redeemed the access code on the gate, still advance to sensor setup
+      // so browsers with strict cookie/storage policies don't trap the player on the gate.
+      if (afterSensors) {
+        setPostSensorScreen('briefing');
+        setScreen('sensors');
+      }
     }
   };
 

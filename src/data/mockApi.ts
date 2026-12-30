@@ -1,4 +1,4 @@
-import { apiClient } from '../api/client';
+import { apiClient, setStoredSessionToken } from '../api/client';
 
 export function isPreviewMode(): boolean {
   return new URLSearchParams(location.search).get('preview') === '1';
@@ -32,6 +32,9 @@ export async function check(puzzle: string, answer: string): Promise<boolean> {
     if (puzzle === 'access') {
       const res = await apiClient.redeemEntry(answer);
       setStoredSessionId(res.sessionId);
+      if (res.sessionToken) {
+        setStoredSessionToken(res.sessionToken);
+      }
       return true;
     }
     if (puzzle === 'FREQUENCY') {

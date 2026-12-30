@@ -179,6 +179,35 @@ type OrientationEventWithPermission = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<'granted' | 'denied'>;
 };
 
+export function probeMotionEvent(timeoutMs = 700): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('devicemotion', onMotion);
+      window.removeEventListener('deviceorientation', onOrientation);
+      resolve(ok);
+    };
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity ?? e.acceleration;
+      if (a && (a.x !== null || a.y !== null || a.z !== null)) {
+        finish(true);
+      }
+    };
+    const onOrientation = (e: DeviceOrientationEvent) => {
+      if (e.alpha !== null || e.beta !== null || e.gamma !== null) {
+        finish(true);
+      }
+    };
+    const timer = window.setTimeout(() => finish(false), timeoutMs);
+    window.addEventListener('devicemotion', onMotion, { passive: true });
+    window.addEventListener('deviceorientation', onOrientation, { passive: true });
+  });
+}
+
 export async function requestMotionPermission(): Promise<SensorStatus> {
   if (typeof window === 'undefined') return 'unavailable';
   if (!isSecureSensorContext()) {
@@ -202,6 +231,13 @@ export async function requestMotionPermission(): Promise<SensorStatus> {
         }
       }
       return mRes === 'granted' || oRes === 'granted' ? 'granted' : 'denied';
+    }
+
+    // On Android/desktop browsers without requestPermission (e.g. Brave),
+    // verify real sensor readings arrive instead of assuming permission is granted.
+    if (isMobileDevice()) {
+      const received = await probeMotionEvent(700);
+      return received ? 'granted' : 'denied';
     }
     return 'granted';
   } catch {

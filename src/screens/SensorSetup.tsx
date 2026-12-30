@@ -50,8 +50,10 @@ export function SensorSetup({
     setBusy(true);
     setAttempted(true);
     try {
-      // Unlock audio & request iOS motion permission directly inside the tap gesture
-      const [audio, motion] = await Promise.all([unlockAudio(), requestMotionPermission()]);
+      // Request motion permission first inside the tap gesture (required by Safari & iOS Brave)
+      const motionPromise = requestMotionPermission();
+      const audioPromise = unlockAudio();
+      const [motion, audio] = await Promise.all([motionPromise, audioPromise]);
       const mic = await requestMicPermission();
       const next: SensorPermissionsState = { audio, motion, mic };
       onChange(next);
@@ -168,8 +170,16 @@ export function SensorSetup({
             <strong>Partial Sensor Access ({blockedList.join(', ')} Blocked)</strong>
             <p>
               Tap <strong>Retry Sensor Check</strong> after allowing access in your browser site
-              settings. If you continue anyway, only the blocked sensor&apos;s challenge will use
-              touch fallback.
+              settings.{' '}
+              {hasMotionIssue && (
+                <>
+                  In <strong>Brave</strong>, allow <strong>Motion sensors</strong> in Site settings
+                  (or lower Shields). On <strong>iOS</strong>, check Settings → Apps → your browser
+                  → Motion &amp; Orientation.{' '}
+                </>
+              )}
+              If you continue anyway, only the blocked sensor&apos;s challenge will use touch
+              fallback.
             </p>
           </div>
         </div>
